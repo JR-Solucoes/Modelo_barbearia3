@@ -19,16 +19,21 @@ $("presente").onclick = () => enviarWhats("Olá! Quero comprar um vale-corte de 
 
 // ---- Horários e mapa ----
 const agora = new Date(), hojeN = agora.getDay(), min = agora.getHours() * 60 + agora.getMinutes();
-const hoje = CONFIG.horarios[hojeN];
+const iso = d => d.toLocaleDateString("sv-SE"); // AAAA-MM-DD no fuso local
+const somaDias = n => new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + n);
+// Expediente de uma data, ou null se for dia fechado ou folga
+const expediente = d => CONFIG.folgas.includes(iso(d)) ? null : CONFIG.horarios[d.getDay()];
+const hoje = expediente(agora);
 if (hoje && min >= minutos(hoje[0]) && min < minutos(hoje[1])) {
   $("status").textContent = "Aberto agora, até";
   $("statusHora").textContent = hoje[1];
 } else {
   // Próxima abertura: hoje mais tarde ou o próximo dia com expediente
-  const n = [0, 1, 2, 3, 4, 5, 6, 7].find(i => CONFIG.horarios[(hojeN + i) % 7] && (i || min < minutos(hoje[0])));
-  const d = (hojeN + n) % 7;
-  $("status").textContent = "Fechado agora. Abre";
-  $("statusHora").textContent = `${n === 0 ? "hoje" : n === 1 ? "amanhã" : DIAS[d].toLowerCase()}, ${CONFIG.horarios[d][0]}`;
+  let n = hoje && min < minutos(hoje[0]) ? 0 : 1;
+  while (n < 60 && !expediente(somaDias(n))) n++;
+  const d = somaDias(n), h = expediente(d);
+  $("status").textContent = h ? "Fechado agora. Abre" : "Estamos";
+  $("statusHora").textContent = h ? `${n === 0 ? "hoje" : n === 1 ? "amanhã" : n < 7 ? DIAS[d.getDay()].toLowerCase() : `${d.getDate()}/${d.getMonth() + 1}`}, ${h[0]}` : "de folga";
 }
 $("horas").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<tr class="${d === hojeN ? "hoje" : ""}"><th scope="row">${DIAS[d]}</th><td>${CONFIG.horarios[d] ? CONFIG.horarios[d].join(" às ") : "Fechado"}</td></tr>`).join("");
 const mapa = encodeURIComponent(CONFIG.mapa);
@@ -68,20 +73,73 @@ $("gente").innerHTML = CONFIG.equipe.map((p, i) => `<article class="pessoa"><img
 // ---- Marcar ----
 $("fCorte").innerHTML = CONFIG.cortes.map(c => `<option value="${c.nome}">${c.nome} (${reais(c.preco)})</option>`).join("");
 $("fQuem").innerHTML = ["Quem estiver livre", ...CONFIG.equipe.map(p => p.nome)].map(n => `<option>${n}</option>`).join("");
-$("fDia").min = agora.toLocaleDateString("sv-SE"); // AAAA-MM-DD no fuso local
+
+const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+const paraHora = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const ultimoDia = somaDias(CONFIG.diasAFrente);
+let diaEscolhido = null, mesVisto = null;
+
+// Horários em que o serviço escolhido começa e termina dentro do expediente
+function horariosDe(d) {
+  const h = expediente(d), dura = CONFIG.cortes[$("fCorte").selectedIndex].min, r = [];
+  if (!h || iso(d) < iso(agora) || d > ultimoDia) return r;
+  for (let m = minutos(h[0]); m + dura <= minutos(h[1]); m += CONFIG.intervaloMinutos)
+    if (iso(d) !== iso(agora) || m > min) r.push(paraHora(m));
+  return r;
+}
+function desenharMes() {
+  const a = mesVisto.getFullYear(), m = mesVisto.getMonth();
+  $("calMes").textContent = `${MESES[m]} de ${a}`;
+  $("calAnt").disabled = mesVisto <= agora;
+  $("calProx").disabled = new Date(a, m + 1, 1) > ultimoDia;
+  let html = DIAS.map(d => `<abbr title="${d}">${d[0]}</abbr>`).join("") + "<i></i>".repeat(mesVisto.getDay());
+  for (let n = 1; n <= new Date(a, m + 1, 0).getDate(); n++) {
+    const d = new Date(a, m, n), livre = horariosDe(d).length > 0;
+    html += `<button type="button" data-dia="${n}" ${livre ? "" : "disabled"} aria-pressed="${!!diaEscolhido && iso(d) === iso(diaEscolhido)}" aria-label="${DIAS[d.getDay()]}, ${n} de ${MESES[m].toLowerCase()}${livre ? "" : ", indisponível"}">${n}</button>`;
+  }
+  $("cal").innerHTML = html;
+}
+function desenharHoras() {
+  const antes = new FormData($("form")).get("hora");
+  $("hTit").textContent = diaEscolhido ? `Horário, ${DIAS[diaEscolhido.getDay()].toLowerCase()} ${diaEscolhido.getDate()}/${diaEscolhido.getMonth() + 1}` : "Horário";
+  $("fHoras").innerHTML = diaEscolhido ? horariosDe(diaEscolhido).map(h => `<label><input type="radio" name="hora" value="${h}" ${h === antes ? "checked" : ""}><span>${h}</span></label>`).join("") : "<p>Escolha um dia primeiro.</p>";
+}
+function atualizarAgenda() {
+  if (diaEscolhido && !horariosDe(diaEscolhido).length) diaEscolhido = null;
+  desenharMes();
+  desenharHoras();
+}
+// Começa no próximo dia com horário
+for (let n = 0; n <= CONFIG.diasAFrente && !diaEscolhido; n++) if (horariosDe(somaDias(n)).length) diaEscolhido = somaDias(n);
+mesVisto = new Date((diaEscolhido || agora).getFullYear(), (diaEscolhido || agora).getMonth(), 1);
+atualizarAgenda();
+$("fCorte").onchange = atualizarAgenda;
+$("calAnt").onclick = () => { mesVisto = new Date(mesVisto.getFullYear(), mesVisto.getMonth() - 1, 1); desenharMes(); };
+$("calProx").onclick = () => { mesVisto = new Date(mesVisto.getFullYear(), mesVisto.getMonth() + 1, 1); desenharMes(); };
+$("cal").onclick = e => {
+  const b = e.target.closest("[data-dia]");
+  if (!b) return;
+  diaEscolhido = new Date(mesVisto.getFullYear(), mesVisto.getMonth(), +b.dataset.dia);
+  atualizarAgenda();
+  $("cal").querySelector("[aria-pressed=true]").focus();
+};
+$("fHoras").onchange = () => $("erro").textContent = "";
+
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-marcar]");
   if (!b) return;
   if (b.dataset.corte) $("fCorte").selectedIndex = +b.dataset.corte;
   if (b.dataset.quem) $("fQuem").selectedIndex = +b.dataset.quem + 1;
+  $("erro").textContent = "";
+  atualizarAgenda();
   $("marcar").showModal();
 });
 $("sair").onclick = () => $("marcar").close();
-const diaSemana = () => new Date($("fDia").value + "T12:00").getDay();
-$("fDia").oninput = () => $("fDia").setCustomValidity($("fDia").value && !CONFIG.horarios[diaSemana()] ? `${DIAS[diaSemana()]} estamos fechados. Escolha outro dia.` : "");
 $("form").onsubmit = e => {
   e.preventDefault();
+  const hora = new FormData(e.target).get("hora");
+  if (!diaEscolhido || !hora) return $("erro").textContent = diaEscolhido ? "Escolha um horário." : "Escolha um dia e um horário.";
   $("marcar").close();
-  const [, m, d] = $("fDia").value.split("-");
-  enviarWhats(`Olá! Sou ${$("fNome").value.trim()} e quero marcar:\n- ${$("fCorte").value}\n- Com: ${$("fQuem").value}\n- ${DIAS[diaSemana()]}, ${d}/${m}, de ${new FormData(e.target).get("per")}`.replace("de tarde", "à tarde").replace("de noite", "à noite"));
+  const [, m, d] = iso(diaEscolhido).split("-");
+  enviarWhats(`Olá! Sou ${$("fNome").value.trim()} e quero marcar:\n- ${$("fCorte").value}\n- Com: ${$("fQuem").value}\n- ${DIAS[diaEscolhido.getDay()]}, ${d}/${m}, às ${hora}`);
 };

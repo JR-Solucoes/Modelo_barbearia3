@@ -3,7 +3,7 @@
 //  (cores: início do style.css | logo: img/logo.svg)
 // ============================================================
 const CONFIG = {
-  nome: "Dois Dedos",
+  nome: "Boa Prosa",
 
   // Só números, com 55 + DDD. Ex: "5551999998888"
   // Vazio = modo demonstração: mostra a mensagem na tela em vez de abrir o WhatsApp.
@@ -17,6 +17,11 @@ const CONFIG = {
 
   // Começa no domingo. null = fechado
   horarios: [null, ["13:00", "20:00"], ["09:00", "20:00"], ["09:00", "20:00"], ["09:00", "20:00"], ["09:00", "21:00"], ["08:00", "17:00"]],
+
+  // Feriados e folgas (AAAA-MM-DD): ficam bloqueados no calendário
+  folgas: ["2026-12-25", "2027-01-01"],
+  diasAFrente: 60,       // até quantos dias à frente o cliente pode marcar
+  intervaloMinutos: 30,  // de quanto em quanto tempo aparece um horário
 
   semHora: "De segunda a quinta, até as 16h, é só chegar. Sexta e sábado, melhor marcar.",
 
@@ -32,9 +37,9 @@ const CONFIG = {
   // Clube: preço avulso usado na conta e o que cada plano inclui por mês
   avulso: { corte: 50, barba: 35 },
   planos: [
-    { nome: "Um dedo", preco: 45, cortes: 1, barbas: 0 },
-    { nome: "Dois dedos", preco: 109, cortes: 2, barbas: 1 },
-    { nome: "Mão cheia", preco: 199, cortes: 4, barbas: 2 },
+    { nome: "Leve", preco: 45, cortes: 1, barbas: 0 },
+    { nome: "Em dia", preco: 109, cortes: 2, barbas: 1 },
+    { nome: "Na régua", preco: 199, cortes: 4, barbas: 2 },
   ],
 
   equipe: [

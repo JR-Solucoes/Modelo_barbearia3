@@ -113,9 +113,21 @@ dialog p { margin: 12px 0 16px; }
 #form label, legend { font-weight: 700; }
 fieldset { border: 0; }
 #form select, #form input:not([type=radio]) { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 2px solid var(--verde); border-radius: 14px; background: #fff; }
-.per { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.per { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.per p { grid-column: 1 / -1; margin: 0; }
+.cal-topo { display: flex; align-items: center; gap: 8px; }
+.cal-topo b { margin-right: auto; }
+.cal-topo button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--amarelo); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.cal-topo button:disabled { opacity: .35; cursor: default; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.cal abbr { font-size: .85rem; font-weight: 700; text-decoration: none; padding: 4px 0; }
+.cal button { height: 42px; border: 0; border-radius: 12px; background: var(--rosa); font-weight: 700; cursor: pointer; }
+.cal button:disabled { background: none; font-weight: 500; color: #737d78; text-decoration: line-through; cursor: not-allowed; }
+.cal button[aria-pressed=true] { background: var(--verde); color: #fff; }
+.erro { margin: 0; font-weight: 700; color: #b3123f; }
+.erro:empty { display: none; }
 .per input { position: absolute; opacity: 0; }
-.per span { display: block; text-align: center; padding: 10px; border: 2px solid var(--verde); border-radius: 14px; cursor: pointer; }
+.per span { display: block; text-align: center; padding: 10px 4px; border: 2px solid var(--verde); border-radius: 14px; cursor: pointer; }
 .per input:checked + span { background: var(--verde); color: #fff; }
 .per input:focus-visible + span { outline: 3px solid #d6336c; outline-offset: 3px; }
 .sair { background: none; border: 0; padding: 6px; font-weight: 700; text-decoration: underline; cursor: pointer; }
@@ -126,7 +138,7 @@ fieldset { border: 0; }
   body { padding: 0 12px; }
   nav { display: none; }
   .mosaico { gap: 10px; grid-template-columns: 1fr 1fr; grid-template-rows: auto 210px auto; grid-template-areas: "titulo titulo" "foto1 agora" "semhora semhora"; }
-  .foto2 { display: none; }
+  .foto2, h1 br { display: none; }
   .titulo { padding: 28px 24px; gap: 44px; }
   .t { padding: 24px; }
   .cortes, .equipe { padding: 68px 0; }
