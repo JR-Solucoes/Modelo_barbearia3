@@ -3,7 +3,7 @@
 //  (cores: início do style.css | logo: img/logo.svg)
 // ============================================================
 const CONFIG = {
-  nome: "Boa Prosa",
+  nome: "Na Régua",
 
   // Só números, com 55 + DDD. Ex: "5551999998888"
   // Vazio = modo demonstração: mostra a mensagem na tela em vez de abrir o WhatsApp.
@@ -39,7 +39,7 @@ const CONFIG = {
   planos: [
     { nome: "Leve", preco: 45, cortes: 1, barbas: 0 },
     { nome: "Em dia", preco: 109, cortes: 2, barbas: 1 },
-    { nome: "Na régua", preco: 199, cortes: 4, barbas: 2 },
+    { nome: "Completo", preco: 199, cortes: 4, barbas: 2 },
   ],
 
   equipe: [

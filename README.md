@@ -1,6 +1,6 @@
 # Modelo 3 de site para barbearia
 
-Site demonstrativo com marca e dados fictícios ("Boa Prosa"). Não precisa instalar nada: abra `index.html` no navegador ou publique com o GitHub Pages.
+Site demonstrativo com marca e dados fictícios ("Na Régua"). Não precisa instalar nada: abra `index.html` no navegador ou publique com o GitHub Pages.
 
 ## Personalizar para um cliente
 
